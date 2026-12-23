@@ -1,5 +1,5 @@
 // Offline cache for the web studio. Bump CACHE when the app is deployed.
-const CACHE = "zigzag-web-202612230209";
+const CACHE = "zigzag-web-202612230214";
 const SHELL = [
   "./",
   "./index.html",
@@ -37,10 +37,10 @@ self.addEventListener("fetch", (event) => {
   // Cache first: the wasm is tens of megabytes and never changes under the
   // same name. A new deployment bumps CACHE.
   event.respondWith(
-    caches.match(request, { ignoreSearch: true }).then(
-      (hit) =>
-        hit ||
-        fetch(request)
+    // A page (the shell) goes to the network first, so a new deploy shows
+    // up on the next reload; everything else is served from the cache.
+    request.mode === "navigate"
+      ? fetch(request)
           .then((response) => {
             if (response.ok) {
               const copy = response.clone();
@@ -48,9 +48,19 @@ self.addEventListener("fetch", (event) => {
             }
             return response;
           })
-          .catch(() =>
-            request.mode === "navigate" ? caches.match("./index.html") : Response.error(),
-          ),
-    ),
+          .catch(() => caches.match("./index.html"))
+      : caches.match(request, { ignoreSearch: true }).then(
+          (hit) =>
+            hit ||
+            fetch(request)
+              .then((response) => {
+                if (response.ok) {
+                  const copy = response.clone();
+                  caches.open(CACHE).then((cache) => cache.put(request, copy));
+                }
+                return response;
+              })
+              .catch(() => Response.error()),
+        ),
   );
 });
