@@ -1,5 +1,5 @@
 // Offline cache for the web studio. Bump CACHE when the app is deployed.
-const CACHE = "zigzag-web-202612231450";
+const CACHE = "zigzag-web-202612231453";
 const SHELL = [
   "./",
   "./index.html",
