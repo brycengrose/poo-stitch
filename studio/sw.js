@@ -1,5 +1,5 @@
 // Offline cache for the web studio. Bump CACHE when the app is deployed.
-const CACHE = "zigzag-web-202612231952";
+const CACHE = "zigzag-web-202612232005";
 const SHELL = [
   "./",
   "./index.html",
@@ -23,7 +23,14 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      // Only our own old caches: other PWAs on this origin share Cache Storage.
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((k) => k.startsWith("zigzag-web-") && k !== CACHE)
+            .map((k) => caches.delete(k)),
+        ),
+      )
       .then(() => self.clients.claim()),
   );
 });
