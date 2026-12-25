@@ -1,4 +1,4 @@
-// Pool Stitches: an SVG, planned and written as a DST, all on this device.
+// Poo-Stitch Converter: an SVG, planned and written as a DST, all on this device.
 import init, { Studio } from "./pkg/editor/zigzag_editor.js";
 
 const $ = (id) => document.getElementById(id);
@@ -159,7 +159,7 @@ share.addEventListener("click", async () => {
   if (!out) return;
   const file = new File([out.bytes], out.name, { type: "application/octet-stream" });
   try {
-    await navigator.share({ files: [file], title: "Pool Stitches" });
+    await navigator.share({ files: [file], title: "Poo-Stitch Converter" });
   } catch (e) {
     if (e.name !== "AbortError") setStatus(message(e), true);
   }

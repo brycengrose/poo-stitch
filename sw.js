@@ -1,24 +1,20 @@
-// Offline cache for Pool Stitches. Bump CACHE whenever the app is deployed,
-// so the iPad picks up the new files next time it opens.
-const CACHE = "pool-stitches-1";
-const ASSETS = [
+// Offline cache for the web studio. Bump CACHE when the app is deployed.
+const CACHE = "poo-stitch-web-202612251101";
+const SHELL = [
   "./",
   "./index.html",
-  "./app.js",
-  "./style.css",
   "./manifest.webmanifest",
+  "./icons/icon-32.png",
   "./icons/icon-180.png",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
-  "./pkg/editor/zigzag_editor.js",
-  "./pkg/editor/zigzag_editor_bg.wasm",
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(ASSETS))
+      .then((cache) => cache.addAll(SHELL))
       .then(() => self.skipWaiting()),
   );
 });
@@ -27,7 +23,14 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      // Only our own old caches: other PWAs on this origin share Cache Storage.
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((k) => (k.startsWith("poo-stitch-web-") || k.startsWith("zigzag-web-") || k.startsWith("pool-stitches-")) && k !== CACHE)
+            .map((k) => caches.delete(k)),
+        ),
+      )
       .then(() => self.clients.claim()),
   );
 });
@@ -38,11 +41,13 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
+  // Cache first: the wasm is tens of megabytes and never changes under the
+  // same name. A new deployment bumps CACHE.
   event.respondWith(
-    caches.match(request, { ignoreSearch: true }).then(
-      (hit) =>
-        hit ||
-        fetch(request)
+    // A page (the shell) goes to the network first, so a new deploy shows
+    // up on the next reload; everything else is served from the cache.
+    request.mode === "navigate"
+      ? fetch(request)
           .then((response) => {
             if (response.ok) {
               const copy = response.clone();
@@ -50,9 +55,19 @@ self.addEventListener("fetch", (event) => {
             }
             return response;
           })
-          .catch(() =>
-            request.mode === "navigate" ? caches.match("./index.html") : Response.error(),
-          ),
-    ),
+          .catch(() => caches.match("./index.html"))
+      : caches.match(request, { ignoreSearch: true }).then(
+          (hit) =>
+            hit ||
+            fetch(request)
+              .then((response) => {
+                if (response.ok) {
+                  const copy = response.clone();
+                  caches.open(CACHE).then((cache) => cache.put(request, copy));
+                }
+                return response;
+              })
+              .catch(() => Response.error()),
+        ),
   );
 });

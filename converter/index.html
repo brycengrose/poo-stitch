@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Poo-Stitch Converter</title>
+<meta name="description" content="Poo-Stitch Converter: turn SVG artwork into a DST embroidery file on your device. Built on ZigZag.">
+<meta name="theme-color" content="#0B3B36">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Poo-Stitch Converter">
+<link rel="icon" href="./icons/icon-192.png" type="image/png">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main>
+  <header>
+    <img class="logo" src="./icons/icon-180.png" alt="" width="72" height="72">
+    <div>
+      <h1>Poo-Stitch Converter</h1>
+      <p class="muted">SVG in, DST out. Nothing leaves this device. Built on ZigZag by simpsoka (<a href="https://github.com/simpsoka/zigzag">github.com/simpsoka/zigzag</a>). <a href="../">Open Poo-Stitch Studio</a>.</p>
+    </div>
+  </header>
+
+  <section class="card">
+    <label class="pick">
+      <input id="file" type="file" accept=".svg,image/svg+xml" hidden>
+      <span id="pick-label">Choose an SVG</span>
+    </label>
+    <p id="file-name" class="muted file-name" hidden></p>
+    <div id="preview" class="preview" hidden>
+      <img id="preview-img" alt="A preview of the chosen SVG">
+    </div>
+
+    <label class="field" for="width">Design width</label>
+    <div class="unit">
+      <input id="width" type="number" inputmode="decimal" min="5" max="500" step="1" value="80">
+      <span>mm</span>
+    </div>
+
+    <button id="convert" disabled>Convert to DST</button>
+    <p id="status" class="status" role="status" aria-live="polite">Loading converter…</p>
+  </section>
+
+  <section id="result" class="card" hidden>
+    <h2 id="result-name"></h2>
+    <p id="result-stats" class="stats"></p>
+    <p id="result-issues" class="muted" hidden></p>
+    <div class="buttons">
+      <a id="download" class="button" download>Download DST</a>
+      <button id="share" hidden>Share</button>
+    </div>
+  </section>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
